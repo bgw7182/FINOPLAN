@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ko" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FINOPLAN | 유해위험방지계획서 인터넷 접수용 PDF 분할</title>
+<style>
+:root{color-scheme:dark;--bg:#191b20;--card:#24272e;--line:#3a3e48;--text:#f0f0f2;--muted:#a5a9b2;--accent:#e5a66f;--green:#86d7ac;--warn:#ffd18a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px "Pretendard","Malgun Gothic",system-ui,sans-serif}main{max-width:1420px;margin:auto;padding:26px 28px 50px}h1{font-size:24px;margin:0 0 8px;letter-spacing:-.6px}h2{font-size:16px;margin:0 0 14px}p{margin:0;line-height:1.6;color:var(--muted)}.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:20px}.drop{border:1px dashed #727782;border-radius:10px;padding:29px;text-align:center;cursor:pointer;transition:.15s}.drop:hover,.drop.hover{border-color:var(--accent);background:#302820}.drop strong{display:block;font-size:16px;margin:6px 0}.drop small{color:var(--muted)}.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}button,input,select{font:inherit}button{border:1px solid var(--line);color:var(--text);background:#30343c;padding:9px 13px;border-radius:7px;cursor:pointer}button.primary{background:var(--accent);color:#292018;border-color:var(--accent);font-weight:700}button:hover{filter:brightness(1.15)}button:disabled{opacity:.45;cursor:not-allowed}input,select{background:#1c1e24;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:8px;min-width:0}input[type=file]{display:none}progress{width:100%;height:9px;accent-color:var(--accent);margin:14px 0 6px}.status{color:var(--muted);font-size:13px;word-break:break-all}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}.stat{padding:16px;background:var(--card);border:1px solid var(--line);border-radius:10px}.stat small{color:var(--muted)}.stat b{display:block;font-size:25px;margin-top:6px}.good{color:var(--green)}.warn{color:var(--warn)}.tablewrap{overflow:auto;max-height:480px;margin-top:10px}table{border-collapse:collapse;width:100%;min-width:750px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}th{position:sticky;top:0;background:#2b2e36;z-index:1;color:#bfc3cf;font-size:12px}td{font-size:13px}.muted{color:var(--muted)}.flag{background:#403629}.badge{display:inline-block;background:#313c36;border-radius:5px;color:var(--green);padding:4px 7px;white-space:nowrap}.badge.warn{color:var(--warn);background:#49402f}.badge.muted{color:#a5a9b2;background:#34353b}.right{margin-left:auto}.rowtext{max-width:400px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rowtitle{font-weight:600}.small{font-size:12px}.rules{display:grid;grid-template-columns:minmax(180px,2fr) minmax(160px,1fr) 100px auto;gap:8px;align-items:end}.rules label{display:grid;gap:7px;color:var(--muted)}details summary{cursor:pointer;color:var(--accent);font-weight:600}.preview{width:100%;max-height:420px;overflow:auto;text-align:center;background:#14151a;margin-top:12px;border-radius:8px}.preview canvas{max-width:100%;height:auto}a{color:var(--accent)}[hidden]{display:none!important}@media(max-width:740px){main{padding:15px}.stats{grid-template-columns:1fr 1fr}.rules{grid-template-columns:1fr}.panel{padding:14px}}
+</style></head><body><main>
+<h1>유해위험방지계획서 인터넷 접수용 PDF 분할</h1>
+<p>공단 단위작업 분류 56개 · 원본 쪽번호 유지 · 본문 내 A3 도면 포함</p>
+<div class="panel">
+<h2>1. 원본 PDF</h2><div id="drop" class="drop" tabindex="0" role="button" aria-label="PDF 선택"><strong>PDF 파일을 끌어 놓거나 클릭하여 선택</strong><small>원본 통합본 1개 · 파일은 브라우저에서 처리되며 서버에 업로드하지 않습니다.</small></div>
+<input type="file" id="file" accept="application/pdf,.pdf"><div class="bar"><button id="scan" class="primary" disabled>자동 분류</button><button id="reset" disabled>초기화</button><span id="filename" class="muted">선택된 파일 없음</span></div><progress id="progress" value="0" max="100" hidden></progress><div id="status" class="status" role="status" aria-live="polite"></div>
+</div>
+<div id="result" hidden>
+<div class="stats"><div class="stat"><small>원본 페이지</small><b id="total">0</b></div><div class="stat"><small>생성 예정 파일</small><b id="filesN" class="good">0</b></div><div class="stat"><small>확인 필요 페이지</small><b id="reviewN" class="warn">0</b></div><div class="stat"><small>제외 페이지</small><b id="omitN">0</b></div></div>
+<div class="panel"><h2>2. 분할 범위 확인</h2><p>범위는 PDF 실제 페이지 기준입니다. 인쇄 쪽번호는 참고용이며 바꾸지 않습니다. 번호 없는 도면은 앞 공종과 연결하고, 검토 후 필요하면 배정 범위를 수정하세요.</p>
+<div class="bar"><label><input id="onlyReview" type="checkbox"> 확인 필요만 보기</label><button id="acceptAll" title="현재 주의 표시가 있는 배정 페이지를 검토 완료 처리">주의 표시 확인 완료</button><button id="rescan">규칙 재적용</button><button id="audit" class="right">분류표 CSV</button></div>
+<div class="tablewrap"><table><thead><tr><th>PDF 페이지</th><th>원본 쪽번호</th><th>공단 분류 / 파일명</th><th>근거</th><th>확인</th></tr></thead><tbody id="segments"></tbody></table></div>
+<div class="bar"><input id="range" placeholder="예: 35-42, 80-95" aria-label="수정할 PDF 페이지 범위"><select id="assign" aria-label="분류 선택"></select><button id="apply">선택 범위 배정</button><button id="view" title="범위의 첫 페이지를 미리보기">첫 페이지 미리보기</button></div>
+<div id="preview" class="preview" hidden><canvas id="canvas"></canvas></div>
+</div>
+<div class="panel"><h2>3. 접수용 PDF 출력</h2><div class="bar"><button id="zip" class="primary">ZIP 일괄 저장</button><span class="status" id="zipNote"></span></div><div class="tablewrap"><table><thead><tr><th>분류</th><th>파일명</th><th>페이지 수</th><th>실제 PDF 페이지</th><th>개별 저장</th></tr></thead><tbody id="outputs"></tbody></table></div><p class="small" style="margin-top:12px">확인 필요 페이지가 남아 있으면 ZIP 저장이 차단됩니다. 해당없음/미포함 공종은 빈 PDF를 만들지 않습니다. 제외한 페이지 목록은 CSV에 기록됩니다.</p></div>
+</div>
+<div class="panel"><details><summary>분할 기준 관리</summary><p style="margin:10px 0">작업 제목 시작 문구를 추가하면 다음 현장에도 적용됩니다. 저장은 현재 브라우저에만 유지되며 JSON으로 공유할 수 있습니다.</p>
+<div class="rules"><label>작업 제목<input id="ruleTitle" placeholder="예: PC부재 설치 작업"></label><label>공단 코드<select id="ruleCode"></select></label><label>쪽번호 앞자리 (선택)<input id="ruleMajor" type="number" min="1" placeholder="예: 5"></label><button id="ruleAdd">기준 추가</button></div>
+<div class="bar"><button id="ruleExport">규칙 JSON 저장</button><button id="ruleImport">규칙 JSON 가져오기</button><input type="file" id="ruleFile" accept=".json,application/json"><span id="ruleStatus" class="status"></span></div><div class="tablewrap"><table><thead><tr><th>제목</th><th>코드</th><th>앞자리</th><th>관리</th></tr></thead><tbody id="ruleList"></tbody></table></div></details></div>
+<p class="small" style="margin-top:18px">분류 참고: <a href="https://www.kosha.or.kr/kosha/data/confirmation_e.do?articleNo=455396&attachNo=261967&mode=download#page=3" target="_blank" rel="noopener">안전보건공단 단위작업 분류 및 코드</a> · 피노 샘플 3개 기반 1차 버전. 미검증 공종은 수동 배정 후 검토하세요.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+const GROUPS=[
+['가설','1. 가설공사',['가설전기 작업','비계 조립·해체 작업','추락·낙하물 방지망 설치·해체 작업','복공판 설치·해체 작업','가설 교량 설치 작업','가체절 작업','기타 가설작업(이동식크레인)']],
+['양중기','1. 가설공사',['타워크레인 설치 및 해체 작업','건설용 리프트 설치·해체 작업']],
+['건설기계','1. 가설공사',['천공기·항타기·항발기 설치·해체 작업','배치플랜트 등 기타 설치해체작업']],
+['구조물','2. 구조물 공사',['구조물 기초 작업','거푸집·동바리 조립·해체 작업','작업발판 일체형 거푸집 조립·해체 작업','철근 및 콘크리트 작업','강구조물 작업','PC 설치 작업','기타 구조물 설치 작업']],
+['마감','3. 마감공사',['외부마감작업','창호 및 유리 설치 작업','지붕 작업','내부마감작업','밀폐공간 내 작업','복합공종 혼재작업','기타 마감 작업','터널 방수작업']],
+['단열','3. 마감공사',['단열재 화기 취급작업']],
+['기계설비','4. 기계설비공사',['기계설비 설치작업','승강기 설치작업','기타 기계설비 설치작업']],
+['굴착','5. 굴착공사',['지반 굴착작업','화약취급 및 발파작업','흙막이 지보공 설치작업','해상·하상 굴착작업','기타 굴착작업']],
+['교량상부','6. 교량공사',['주탑 설치 작업','상부구조물 가설 작업','특수교 케이블 등 시설 설치 작업']],
+['교량하부','6. 교량공사',['교각 및 교대 설치']],
+['굴진','7. 터널공사',['터널 굴진 작업 (NATM)','터널 기계화식 굴진 작업 (TBM)','터널 발파 작업','기타 터널 굴진 작업','터널 환기작업','터널 지보공 설치작업','터널 보조공 작업']],
+['터널구조물','7. 터널공사',['터널거푸집·동바리 설치·해체 작업','터널 철근 및 콘크리트 작업','터널 세그먼트 라이닝 작업']],
+['댐축조','8. 댐공사',['제체 축조 작업','표면차수벽 작업','여수로 공사 작업','기타 댐 축조 작업']],
+['해체','9. 해체공사',['구조물 등 해체작업','설비 마감재 등 해체작업','기타 해체작업']]
+];
+const FIRST=['공사 개요서','공사 현장의 주변 현황 및 주변과의 관계를 나타내는 도면','전체 공정표','산업안전보건관리비 사용계획서','안전관리 조직표','재해 발생 위험시 연락 및 대피 방법'];
+const ITEMS=[...FIRST.map((name,i)=>({id:'1장-'+(i+1),name,folder:'1. 공사개요 및 안전보건관리계획',file:(i+1)+'. '+name+'.pdf'})),...GROUPS.flatMap(([prefix,folder,names])=>names.map((name,i)=>{let id=prefix+'-'+String(i+1).padStart(2,'0');return {id,name,folder:'2. 작업공사 종류별 유해·위험방지계획/'+folder,file:'('+id+') '+name+'.pdf'}}))];
+const BYID=Object.fromEntries(ITEMS.map(x=>[x.id,x]));
+const REVIEW='확인필요', OMIT='제외';
+const compact=s=>String(s||'').normalize('NFKC').replace(/[\s\u0000-\u001f·ㆍ・‧.,/\\\-‐–—:：]/g,'');
+const heading=s=>compact(s).replace(/^(?:\(?\d+\)?[)①②③④⑤⑥⑦⑧⑨⑩]*)+/,'').replace(/^[▣■▶▸●○※▌]+/,'');
+const BUILTIN=[
+['1장-2','공사현장의주변현황및주변과의관계를나타내는도면|공사현장의정확한위치를나타낼수있는위치도|건설물사용기계설비등의배치|건설물공사용기계설비등의배치','1'],
+['1장-3','전체공정표','1'],['1장-4','산업안전보건관리비사용계획','1'],['1장-5','안전관리조직표|안전보건관리조직표','1'],['1장-6','재해발생위험시연락및대피방법','1'],
+['건설기계-01','천공항타(?:기|의)?(?:등의)?설치해체작업|천공기항타기항발기설치해체작업','2'],
+['굴착-01','굴착공사1작업개요|굴착공사$|지반굴착작업','2'],
+['굴착-02','발파공사|화약취급및발파작업','2'],['굴착-03','흙막이가시설조립및해체작업|흙막이지보공설치작업','2'],['굴착-05','파일공사|옹벽공사|기타굴착작업','2'],
+['가설-01','가설전기공사|가설전기작업','2'],['가설-02','비계조립및해체작업|비계조립해체작업|이동식비계안전작업계획','2'],
+['가설-03','낙하물방지망설치해체안전작업계획|추락낙하물방지망설치해체작업','2'],
+['양중기-01','양중기설치연장해체작업|타워크레인설치및해체작업','2'],['양중기-02','건설용리프트안전작업|건설용리프트설치해체작업','2'],
+['가설-07','이동식크레인안전작업|기타가설작업','2'],
+['구조물-03','작업발판일체형거푸집조립(?:및)?해체작업','2'],
+['구조물-01','높이4미터를초과하는거푸집동바리조립및해체작업|거푸집및거푸집동바리작업|구조물기초작업','2'],
+['구조물-02','거푸집동바리작업|거푸집동바리조립(?:및)?해체작업','2'],
+['구조물-04','철근작업|콘크리트타설작업|철근및콘크리트작업','2'],
+['구조물-05','철골조립작업|철골공사|강구조물작업','2'],['구조물-06','PC설치작업|PC공사|프리캐스트콘크리트설치작업','2'],
+['마감-04','마감작업1작업개요|마감작업$|내부마감작업|수장공사|도장작업\(실내\)|실내도장작업','2'],
+['마감-02','창호및유리설치공사|창호및유리설치작업','2'],
+['마감-01','외부도장작업|외부석공사|외부마감작업|마감작업시비계벽이음준수사항','2'],
+['마감-07','마감공사진행시안전관리계획|기타마감작업','2'],
+['마감-05','밀폐공간내작업','2'],['단열-01','단열재작업|단열재화기취급작업|우레탄폼등단열재화기취급작업','2'],
+['마감-06','같은장소에서둘이상의공정이동시에진행되는작업|복합공종혼재작업','2'],
+['기계설비-01','기계설비작업1작업개요|기계설비설치작업','2'],['기계설비-02','엘리베이터설치작업|승강기설치작업','2'],['기계설비-03','전기설비작업1작업개요|기타기계설비설치작업','2']
+];
+// Template section number is used only as a guard against incidental headings.
+const CONTEXT={'건설기계-01':[1],'굴착-01':[2],'굴착-02':[2],'굴착-05':[2],'굴착-03':[3],'가설-01':[4],'가설-02':[4],'가설-03':[4],'가설-07':[4],'양중기-01':[4],'양중기-02':[4],'구조물-01':[5],'구조물-02':[5],'구조물-03':[5],'구조물-04':[5],'구조물-05':[5],'구조물-06':[5],'마감-01':[6],'마감-02':[6],'마감-04':[6],'마감-05':[6],'마감-06':[6],'마감-07':[6],'단열-01':[6],'기계설비-01':[7],'기계설비-02':[7],'기계설비-03':[7]};
+function classify(pages,custom=[]){
+ let chapter=1, active='1장-1', major=null, conventional=false, inAppendix=false;
+ return pages.map((p,i)=>{
+  const raw=p.head||'', n=compact(raw), h=heading(p.body||raw), num=p.num||'', first=Number(num.split('-')[0])||0;
+  const a4=p.rect? p.rect[0]<p.rect[1] : true;
+  const out=(id,reason,flag=false)=>({...p,index:i+1,id,reason,flag});
+  const header=p.chap==='1'||p.chap==='2'?Number(p.chap):null;
+  if(header)chapter=header;
+  const toc= !num && (n.includes('작업공사종류별유해위험방지계획')&&/^제?2장/.test(n)|| /[.…]{4}/.test(raw)&& /^[1-9]/.test(n) && chapter===2);
+  if(toc){chapter=2;active=REVIEW;return out(OMIT,'제2장/공사별 목차');}
+  if(!num && chapter===2 && a4 && /^(?:첨부자료|별첨자료|별첨목차|설계도서목차)/.test(h)){inAppendix=true;return out(OMIT,'별첨/설계자료 시작');}
+  if(inAppendix){return out(OMIT,'별첨 범위 (본문 아님)');}
+  if(chapter===1){
+   if(header===1&&num){
+    for(const r of custom){if(r.chapter==='1'&&h.startsWith(compact(r.title))&&BYID[r.id]){active=r.id;return out(active,'사용자 규칙: '+r.title);}}
+    for(const [id,r,c] of BUILTIN)if(c==='1'&&new RegExp('^(?:'+r+')','i').test(h)){active=id;break;}
+   }
+   return out(active,'제1장 항목/뒤따르는 자료');
+  }
+  if(!num){
+   if(active!==REVIEW)return out(active,a4?'쪽번호 없는 본문 첨부 페이지':'본문 내 도면',a4);
+   return out(REVIEW,'쪽번호 없는 페이지 / 앞 공종 미확정',true);
+  }
+  const changed=major!==first; if(changed){major=first;active=REVIEW;}
+  if(h.length<95&&/(?:해당없음|미해당|대상아님|해당사항없음)$/.test(h)){active=REVIEW;return out(OMIT,'명시적 해당없음');}
+  if(first===1&&/천공|항타/.test(h.slice(0,70)))conventional=true;
+  // Rules manually saved by the user override defaults.
+  for(const r of custom){
+   if(r.chapter&&r.chapter!=='2')continue;
+   if(r.major&&Number(r.major)!==first)continue;
+   if(h.startsWith(compact(r.title)) && BYID[r.id]){active=r.id;return out(active,'사용자 규칙: '+r.title);}
+  }
+  for(const [id,r,c] of BUILTIN){
+   if(c!=='2')continue;
+   if(conventional&&CONTEXT[id]&&!CONTEXT[id].includes(first))continue;
+   if(new RegExp('^(?:'+r+')','i').test(h)){
+    // Inside 마감-07, "이동식비계..." remains part of 기타 마감.
+    if(id===active)return out(active,'공종 계속');
+    // A generic heading "마감 작업" belongs to the first internal-finish block.
+    active=id;return out(active,id==='구조물-06'?'PC 작업 제목 일치 · 신규 공종 확인':'작업 제목 일치',id==='구조물-06');
+   }
+  }
+  // Other official codes known but not validated: suggest, don't automatically assign.
+  for(const item of ITEMS.slice(6)){
+   if(BUILTIN.some(r=>r[0]===item.id))continue;
+   if(h.startsWith(compact(item.name))){active=REVIEW;return out(REVIEW,'미검증 공단 코드 후보: '+item.id,true);}
+  }
+  if(changed||active===REVIEW||/^[1-9]/.test(n)&&h.slice(0,70).includes('1작업개요')){active=REVIEW;return out(REVIEW,'새 공종 시작 미인식',true);}
+  return out(active,'앞 공종 범위 유지');
+ });
+}
+if(typeof module!=='undefined')module.exports={classify,ITEMS,BYID,REVIEW,OMIT,compact};
+
+function readPageData(items,viewport){
+ // PDF.js extraction order may put the footer before the main body; use position to recover visual heading.
+ const lines=[];
+ for(const it of items){
+  if(!it.str||!it.transform)continue;
+  const x=it.transform[4], y=it.transform[5];
+  let l=lines.find(l=>Math.abs(l.y-y)<2.5);
+  if(!l){l={y,parts:[]};lines.push(l);}
+  l.parts.push({x,s:it.str});
+ }
+ lines.sort((a,b)=>b.y-a.y);
+ for(const l of lines)l.s=l.parts.sort((a,b)=>a.x-b.x).map(p=>p.s).join(' ');
+ const clean=s=>s.replace(/[\s\u0000-\u001f]+/g,''); let top=lines.filter(l=>l.y>viewport.height*.84).map(l=>l.s).join(' ');
+ let n=top.replace(/[\s\u0000-\u001f]+/g,'');
+ let m=null; for(const l of lines.filter(l=>l.y>viewport.height*.84)){m=clean(l.s).match(/PageNo\.?([0-9]+)[-–]([0-9]+)$/i);if(m)break;}
+ let chap=/1\.?공사개요및안전보건관리계획/.test(n)?'1':/2\.?작업공사종류별유해[·ㆍ‧]?위험방지계획/.test(n)?'2':'?';
+ let body=lines.filter(l=>l.y<viewport.height*.904&&l.y>viewport.height*.065).map(l=>l.s).filter(s=>!/PageNo\.|현장명[:：]|작업공사종류별유해|공사개요및안전보건관리계획/.test(clean(s))).join(' ');
+ let all=lines.map(l=>l.s).join(' ');
+ // For non-numbered pages preserve all headings, including tables of contents.
+ if(!m)body=all;
+ return {num:m?m[1]+'-'+m[2]:'',chap,head:all.slice(0,900),body:body.slice(0,750),rect:[viewport.width,viewport.height],len:all.length};
+}
+if(typeof module!=='undefined')module.exports=readPageData;
+
+</script>
+<script type="module">
+import * as pdfjs from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@5.6.205/build/pdf.min.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.6.205/build/pdf.worker.min.mjs';
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let file=null, pdf=null, pageData=[], assignments=[], busy=false, rules=[];
+try{rules=JSON.parse(localStorage.getItem('finoplan-yuhae-rules-v1')||'[]');if(!Array.isArray(rules))rules=[];}catch{}
+const choices=(value='',includeSpecial=true)=>[...ITEMS.map(x=>({id:x.id,name:x.id+' '+x.name})),...(includeSpecial?[{id:REVIEW,name:'확인 필요'},{id:OMIT,name:'제외'}]:[])].map(x=>'<option value="'+esc(x.id)+'" '+(x.id===value?'selected':'')+'>'+esc(x.name)+'</option>').join('');
+$('assign').innerHTML=choices();$('ruleCode').innerHTML=choices('',false);
+const yieldUI=()=>new Promise(r=>setTimeout(r,0));
+function setBusy(v){busy=v;for(const id of ['scan','reset','zip','rescan','apply','acceptAll','view'])$(id).disabled=v||(!file);if(!v&&assignments.length)render();}
+function status(s,percent){$('status').textContent=s;if(percent!==undefined){$('progress').hidden=false;$('progress').value=percent;}}
+async function choose(f){if(busy||!f)return;if(!/\.pdf$/i.test(f.name)){status('PDF 파일을 선택하세요.');return;}if(pdf){await pdf.destroy();pdf=null;}file=f;pageData=[];assignments=[];$('result').hidden=true;$('filename').textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB';$('drop').querySelector('strong').textContent=f.name;$('progress').hidden=true;status('자동 분류 버튼을 누르세요.');setBusy(false);}
+$('drop').onclick=()=>$('file').click();$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();}};$('file').onchange=e=>choose(e.target.files[0]);
+for(const evt of ['dragenter','dragover'])$('drop').addEventListener(evt,e=>{e.preventDefault();$('drop').classList.add('hover');});
+$('drop').ondragleave=()=>$('drop').classList.remove('hover');$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('hover');choose(e.dataTransfer.files[0]);};
+$('reset').onclick=async()=>{if(busy)return;if(pdf)await pdf.destroy();pdf=null;file=null;pageData=[];assignments=[];$('file').value='';$('result').hidden=true;$('filename').textContent='선택된 파일 없음';$('drop').querySelector('strong').textContent='PDF 파일을 끌어 놓거나 클릭하여 선택';$('progress').hidden=true;status('');setBusy(false);};
+$('scan').onclick=async()=>{if(!file||busy)return;setBusy(true);try{pageData=[];assignments=[];if(pdf)await pdf.destroy();status('PDF 읽는 중…',0);pdf=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),verbosity:0}).promise;
+for(let i=1;i<=pdf.numPages;i++){let pg=await pdf.getPage(i),t=await pg.getTextContent();pageData.push(readPageData(t.items,pg.getViewport({scale:1})));pg.cleanup();if(i%5===0||i===pdf.numPages){status('페이지 분석: '+i+' / '+pdf.numPages,100*i/pdf.numPages);await yieldUI();}}
+assignments=classify(pageData,rules);$('result').hidden=false;status('자동 분류 완료. 아래 결과를 검토하세요.',100);
+}catch(e){status('분석 실패: '+e.message);console.error(e);}finally{setBusy(false);}};
+function segments(){let a=[];for(let p of assignments){let old=a[a.length-1];if(old&&old.id===p.id&&old.flag===p.flag&&old.end+1===p.index){old.end=p.index;old.pages.push(p);}else a.push({start:p.index,end:p.index,id:p.id,flag:p.flag,pages:[p]});}return a;}
+function ranges(list){let r=[];for(const n of list){if(r.length&&r[r.length-1][1]+1===n)r[r.length-1][1]=n;else r.push([n,n]);}return r.map(([a,b])=>a===b?String(a):a+'-'+b).join(', ');}
+function grouped(){return ITEMS.map(item=>({item,indices:assignments.filter(p=>p.id===item.id).map(p=>p.index)})).filter(x=>x.indices.length);}
+function render(){const g=grouped(), review=assignments.filter(p=>p.id===REVIEW||p.flag&&p.id!==OMIT);$('total').textContent=assignments.length;$('filesN').textContent=g.length;$('reviewN').textContent=review.length;$('omitN').textContent=assignments.filter(p=>p.id===OMIT).length;
+$('segments').innerHTML=segments().filter(s=>!$('onlyReview').checked||s.id===REVIEW||s.flag).map(s=>{let first=s.pages.find(p=>p.num)?.num||'—',last=[...s.pages].reverse().find(p=>p.num)?.num||'—',r=s.start===s.end?s.start:s.start+'-'+s.end;return '<tr class="'+(s.flag||s.id===REVIEW?'flag':'')+'"><td><button data-range="'+r+'">'+r+'</button></td><td>'+esc(first===last?first:first+' ~ '+last)+'</td><td><select data-start="'+s.start+'" data-end="'+s.end+'">'+choices(s.id)+'</select></td><td><div class="rowtext" title="'+esc(s.pages[0].body.slice(0,160))+'">'+esc(s.pages[0].reason)+'</div><div class="rowtext muted small">'+esc(s.pages[0].body.slice(0,100))+'</div></td><td>'+(s.id===REVIEW?'<span class="badge warn">미분류</span>':s.flag?'<button data-confirm="'+r+'">확인</button>':s.id===OMIT?'<span class="badge muted">제외</span>':'<span class="badge">배정</span>')+'</td></tr>';}).join('');
+$('outputs').innerHTML=g.map(({item,indices})=>'<tr><td>'+esc(item.id)+'</td><td>'+esc(item.file)+'</td><td>'+indices.length+'</td><td>'+esc(ranges(indices))+'</td><td><button data-download="'+esc(item.id)+'" '+(busy?'disabled':'')+'>PDF</button></td></tr>').join('');
+$('zip').disabled=busy||!g.length||review.length>0;$('zipNote').textContent=review.length?'확인 필요 '+review.length+'페이지를 처리하세요.':g.length+'개 PDF 저장 가능';}
+$('onlyReview').onchange=render;
+$('segments').onchange=e=>{let t=e.target;if(t.dataset.start){assign(Number(t.dataset.start),Number(t.dataset.end),t.value);render();}};
+$('segments').onclick=e=>{let t=e.target;if(t.dataset.range){$('range').value=t.dataset.range;const s=assignments[Number(t.dataset.range.split('-')[0])-1];$('assign').value=s.id;}if(t.dataset.confirm){for(const n of parseRange(t.dataset.confirm))assignments[n-1].flag=false;render();}};
+function assign(a,b,id){for(let i=a;i<=b;i++){assignments[i-1].id=id;assignments[i-1].flag=id===REVIEW;assignments[i-1].reason='사용자 배정';}}
+function parseRange(s){let set=new Set();for(let v of s.split(',')){let m=v.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!m)throw Error('페이지 범위 형식 오류');let a=+m[1],b=+(m[2]||m[1]);if(a<1||b<a||b>assignments.length)throw Error('원본 페이지 범위를 확인하세요.');for(let i=a;i<=b;i++)set.add(i);}return [...set];}
+$('apply').onclick=()=>{try{for(let n of parseRange($('range').value))assign(n,n,$('assign').value);render();}catch(e){status(e.message);}};
+$('acceptAll').onclick=()=>{if(!confirm('현재 주의 표시된 배정 페이지의 내용을 확인하셨습니까? 미분류 페이지는 그대로 남습니다.'))return;for(const p of assignments)if(p.id!==REVIEW)p.flag=false;render();};
+$('rescan').onclick=()=>{if(!confirm('직접 수정한 배정이 초기화됩니다. 사용자 규칙을 다시 적용할까요?'))return;assignments=classify(pageData,rules);render();};
+$('view').onclick=async()=>{try{let n=parseRange($('range').value)[0],pg=await pdf.getPage(n),v=pg.getViewport({scale:1.25}),c=$('canvas');c.width=v.width;c.height=v.height;$('preview').hidden=false;await pg.render({canvasContext:c.getContext('2d'),viewport:v,canvas:c}).promise;}catch(e){status('미리보기 실패: '+e.message);}};
+function download(data,name,mime){let url=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+const csvCell=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+function csv(){return '\uFEFF'+[['PDF 페이지','머리말 장','원본 쪽번호','공종 코드','작업명','상태','분류 근거'],...assignments.map(p=>[p.index,p.chap,p.num,p.id,BYID[p.id]?.name||'',p.flag?'확인 필요':p.id===OMIT?'제외':'배정',p.reason])].map(r=>r.map(csvCell).join(',')).join('\r\n');}
+$('audit').onclick=()=>download(csv(),'분할 검수표.csv','text/csv;charset=utf-8');
+async function makePDF(src,indices){const out=await PDFLib.PDFDocument.create();const copied=await out.copyPages(src,indices.map(p=>p-1));for(const pg of copied)out.addPage(pg);return out.save({useObjectStreams:true});}
+$('outputs').onclick=async e=>{let id=e.target.dataset.download;if(!id||busy)return;const g=grouped().find(x=>x.item.id===id);if(assignments.some(p=>p.id===id&&p.flag)){alert('해당 파일의 주의 표시부터 확인하세요.');return;}setBusy(true);try{status('PDF 생성 중…');let src=await PDFLib.PDFDocument.load(await file.arrayBuffer());download(await makePDF(src,g.indices),g.item.file,'application/pdf');status('PDF 생성 완료');}catch(err){status('출력 실패: '+err.message);}finally{setBusy(false);}};
+$('zip').onclick=async()=>{if(busy||assignments.some(p=>p.id===REVIEW||p.flag&&p.id!==OMIT))return;setBusy(true);try{status('접수용 PDF 생성 중…',0);let src=await PDFLib.PDFDocument.load(await file.arrayBuffer()),zip=new JSZip(),g=grouped(),i=0;for(const {item,indices} of g){zip.file(item.folder+'/'+item.file,await makePDF(src,indices));status(item.id+' · '+(++i)+' / '+g.length,90*i/g.length);await yieldUI();}zip.file('분할 검수표.csv',csv());let blob=await zip.generateAsync({type:'blob',compression:'STORE',streamFiles:true},m=>status('ZIP 저장 중…',90+m.percent/10));download(blob,file.name.replace(/\.pdf$/i,'')+'_접수용.zip','application/zip');status('ZIP 생성 완료',100);}catch(e){status('ZIP 생성 실패: '+e.message);console.error(e);}finally{setBusy(false);}};
+function persist(){try{localStorage.setItem('finoplan-yuhae-rules-v1',JSON.stringify(rules));$('ruleStatus').textContent=rules.length+'개 사용자 규칙 저장';}catch{$('ruleStatus').textContent='브라우저 저장 실패 · JSON으로 저장하세요.';}showRules();}
+function showRules(){$('ruleList').innerHTML=rules.map((r,i)=>'<tr><td>'+esc(r.title)+'</td><td>'+esc(r.id)+'</td><td>'+esc(r.major||'전체')+'</td><td><button data-del="'+i+'">삭제</button></td></tr>').join('')||'<tr><td colspan="4" class="muted">추가된 사용자 규칙 없음</td></tr>';}
+$('ruleAdd').onclick=()=>{let title=$('ruleTitle').value.trim(),id=$('ruleCode').value,major=$('ruleMajor').value;if(!title||!BYID[id]){alert('제목과 코드를 입력하세요.');return;}rules=rules.filter(r=>!(compact(r.title)===compact(title)&&r.major===major));rules.unshift({title,id,major,chapter:id.startsWith('1장-')?'1':'2'});$('ruleTitle').value='';persist();};
+$('ruleList').onclick=e=>{if(e.target.dataset.del!==undefined){rules.splice(+e.target.dataset.del,1);persist();}};
+$('ruleExport').onclick=()=>download(JSON.stringify(rules,null,2),'FINOPLAN_유해_분할규칙.json','application/json');
+$('ruleImport').onclick=()=>$('ruleFile').click();$('ruleFile').onchange=async e=>{try{let a=JSON.parse(await e.target.files[0].text());if(!Array.isArray(a)||!a.every(r=>r&&typeof r.title==='string'&&BYID[r.id]))throw Error('규칙 형식 오류');for(let r of a)if(!rules.some(x=>compact(x.title)===compact(r.title)&&x.id===r.id&&x.major===r.major))rules.push({title:r.title,id:r.id,major:String(r.major||''),chapter:r.id.startsWith('1장-')?'1':'2'});persist();}catch(err){$('ruleStatus').textContent=err.message;}};
+showRules();setBusy(false);
+</script></body></html>
