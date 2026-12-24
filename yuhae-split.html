@@ -10,6 +10,16 @@
 <h2>1. 원본 PDF</h2><div id="drop" class="drop" tabindex="0" role="button" aria-label="PDF 선택"><strong>PDF 파일을 끌어 놓거나 클릭하여 선택</strong><small>원본 통합본 1개 · 파일은 브라우저에서 처리되며 서버에 업로드하지 않습니다.</small></div>
 <input type="file" id="file" accept="application/pdf,.pdf"><div class="bar"><button id="scan" class="primary" disabled>자동 분류</button><button id="reset" disabled>초기화</button><span id="filename" class="muted">선택된 파일 없음</span></div><progress id="progress" value="0" max="100" hidden></progress><div id="status" class="status" role="status" aria-live="polite"></div>
 </div>
+<div class="panel" id="appendixPanel">
+<h2>별첨자료 (선택)</h2>
+<p>별첨 PDF 또는 ZIP을 추가하면 접수 항목에 맞춰 자동 분류하고, 본문 출력 시 첨부자료 표지를 생성하여 병합합니다. 7. 공사도면은 제1장 마지막에 별도 PDF로 저장합니다.</p>
+<div class="drop" id="appendixDrop" tabindex="0" role="button" aria-label="별첨 PDF 또는 ZIP 선택" style="margin-top:14px"><strong>별첨 PDF / ZIP 끌어 놓기 또는 클릭</strong><small>여러 파일 선택 가능 · 한글 파일은 PDF로 변환하여 추가</small></div>
+<input type="file" id="appendixInput" multiple accept=".pdf,.zip,application/pdf,application/zip">
+<div class="bar"><button id="appendixClear">별첨 초기화</button><span id="appendixStatus" class="status" role="status">선택된 별첨 없음</span></div>
+<div class="tablewrap" id="appendixWrap" hidden><table><thead><tr><th>별첨 원본</th><th>쪽수</th><th>접수 항목</th><th>표지 문구</th><th>순서 / 삭제</th></tr></thead><tbody id="appendixRows"></tbody></table></div>
+<p id="appendixWarning" class="warn small" style="margin-top:10px"></p>
+</div>
+
 <div id="result" hidden>
 <div class="stats"><div class="stat"><small>원본 페이지</small><b id="total">0</b></div><div class="stat"><small>생성 예정 파일</small><b id="filesN" class="good">0</b></div><div class="stat"><small>확인 필요 페이지</small><b id="reviewN" class="warn">0</b></div><div class="stat"><small>제외 페이지</small><b id="omitN">0</b></div></div>
 <div class="panel"><h2>2. 분할 범위 확인</h2><p>범위는 PDF 실제 페이지 기준입니다. 인쇄 쪽번호는 참고용이며 바꾸지 않습니다. 번호 없는 도면은 앞 공종과 연결하고, 검토 후 필요하면 배정 범위를 수정하세요.</p>
@@ -23,7 +33,7 @@
 <div class="panel"><details><summary>분할 기준 관리</summary><p style="margin:10px 0">작업 제목 시작 문구를 추가하면 다음 현장에도 적용됩니다. 저장은 현재 브라우저에만 유지되며 JSON으로 공유할 수 있습니다.</p>
 <div class="rules"><label>작업 제목<input id="ruleTitle" placeholder="예: PC부재 설치 작업"></label><label>공단 코드<select id="ruleCode"></select></label><label>쪽번호 앞자리 (선택)<input id="ruleMajor" type="number" min="1" placeholder="예: 5"></label><button id="ruleAdd">기준 추가</button></div>
 <div class="bar"><button id="ruleExport">규칙 JSON 저장</button><button id="ruleImport">규칙 JSON 가져오기</button><input type="file" id="ruleFile" accept=".json,application/json"><span id="ruleStatus" class="status"></span></div><div class="tablewrap"><table><thead><tr><th>제목</th><th>코드</th><th>앞자리</th><th>관리</th></tr></thead><tbody id="ruleList"></tbody></table></div></details></div>
-<p class="small" style="margin-top:18px">분류 참고: <a href="https://www.kosha.or.kr/kosha/data/confirmation_e.do?articleNo=455396&attachNo=261967&mode=download#page=3" target="_blank" rel="noopener">안전보건공단 단위작업 분류 및 코드</a> · 피노 샘플 6개 기반 1.2 버전. 미검증 공종은 수동 배정 후 검토하세요.</p>
+<p class="small" style="margin-top:18px">분류 참고: <a href="https://www.kosha.or.kr/kosha/data/confirmation_e.do?articleNo=455396&attachNo=261967&mode=download#page=3" target="_blank" rel="noopener">안전보건공단 단위작업 분류 및 코드</a> · 피노 샘플 기반 1.3 버전 (별첨자료 병합). 미검증 공종은 수동 배정 후 검토하세요.</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
@@ -52,7 +62,7 @@ const heading=s=>compact(s).replace(/^(?:\(?\d+\)?[)①②③④⑤⑥⑦⑧⑨�
 const BUILTIN=[
 ['1장-2','공사현장의주변현황및주변과의관계를나타내는도면|공사현장의정확한위치를나타낼수있는위치도|건설물사용기계설비등의배치|건설물공사용기계설비등의배치','1'],
 ['1장-3','전체공정표','1'],['1장-4','산업안전보건관리비사용계획','1'],['1장-5','안전관리조직표|안전보건관리조직표','1'],['1장-6','재해발생위험시연락및대피방법','1'],
-['건설기계-01','천공항타(?:기|의)?(?:등의)?설치해체작업|천공기설치해체작업|항타기설치해체작업|천공기항타기항발기설치해체작업','2'],
+['건설기계-01','천공항타(?:기|의)?(?:등의)?설치(?:및)?해체작업|(?:천공기|항타기|항발기)(?:의|등의)?설치(?:및)?해체작업|천공기항타기항발기(?:의|등의)?설치(?:및)?해체작업','2'],
 ['굴착-01','굴착공사1작업개요|굴착공사$|지반굴착작업','2'],
 ['굴착-02','발파공사|화약취급및발파작업','2'],['굴착-03','흙막이가시설조립및해체작업|흙막이지보공설치작업','2'],['굴착-05','파일공사|옹벽공사|기타굴착작업','2'],
 ['가설-01','가설전기공사|가설전기작업','2'],['가설-02','비계조립및해체작업|비계조립해체작업|이동식비계안전작업계획','2'],
@@ -153,6 +163,31 @@ function readPageData(items,viewport){
 if(typeof module!=='undefined')module.exports=readPageData;
 
 </script>
+<script>
+const DRAWING={id:'1장-7',name:'공사도면(별첨자료)',folder:'1. 공사개요 및 안전보건관리계획',file:'7. 공사도면(별첨자료).pdf'};
+const APP_RULES=[
+ [/(?:건축|건축설계)(?:도면|도서)/,'1장-7',10,'건축도면'],
+ [/(?:구조|구조설계)(?:도면|도서)/,'1장-7',20,'구조도면'],
+ [/(?:흙막이|흙막이가시설)(?:도면|도서)/,'1장-7',30,'흙막이도면'],
+ [/지반조사|지질조사|지반탐사/,'굴착-01',10,'지반조사보고서'],
+ [/흙막이.*(?:설계|구조검토|구조계산).*보고서|흙막이.*(?:구조검토|구조계산|설계보고서)/,'굴착-03',10,'흙막이가시설 구조검토 보고서'],
+ [/시스템비계.*(?:구조검토|구조계산)/,'가설-02',10,'시스템비계 구조검토 보고서'],
+ [/시스템동바리.*(?:조립도|배치도|도면)/,'구조물-02',10,'시스템동바리 도면'],
+ [/파이프서포트.*(?:조립도|배치도|도면)/,'구조물-02',20,'파이프서포트 도면'],
+ [/시스템동바리.*(?:구조검토|구조계산)/,'구조물-02',30,'시스템동바리 구조검토 보고서'],
+ [/파이프서포트.*(?:구조검토|구조계산)/,'구조물-02',40,'파이프서포트 구조검토 보고서'],
+ [/합벽지지대.*(?:구조검토|구조계산)/,'구조물-02',50,'합벽지지대 구조검토 보고서'],
+ [/보(?:거푸집)?측압.*(?:검토|계산)/,'구조물-01',10,'보 거푸집 측압 구조검토 보고서'],
+ [/벽체(?:거푸집)?측압.*(?:검토|계산)/,'구조물-01',20,'벽체 거푸집 측압 구조검토 보고서']
+];
+function appendixTitle(name){return name.split(/[\\/]/).pop().replace(/\.pdf$/i,'').replace(/^[★☆\s]*(?:별첨자료|별첨|첨부자료|첨부)\s*#?\s*\d+(?:-\d+)?\s*[.．:)]?\s*/,'').replace(/^\s*\d+(?:-\d+)?[.．]\s*/,'').replace(/\s*\(R\d+\)\s*$/i,'').trim();}
+function classifyAppendix(name,hint=''){let title=appendixTitle(name),s=title.replace(/\s/g,'');let r=APP_RULES.find(r=>r[0].test(s));if(!r&&hint)r=APP_RULES.find(r=>r[0].test(hint.replace(/\s/g,'')));return {id:r?.[1]||'확인필요',order:r?.[2]||999,title:r?.[3]||title,source:r?'자동 분류':'수동 지정 필요'};}
+function appendixGroups(rows){return [...rows].reduce((o,r)=>{(o[r.id]??=[]).push(r);return o;},{});}
+function coverCount(rows,id){return id==='1장-7'||!rows.length?0:rows.length===1?1:rows.length+Math.ceil(rows.length/10);}
+function decodeZipName(bytes){try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{return new TextDecoder('euc-kr').decode(bytes);}}
+if(typeof module!=='undefined')module.exports={DRAWING,APP_RULES,classifyAppendix,appendixGroups,coverCount,decodeZipName};
+
+</script>
 <script type="module">
 import * as pdfjs from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@5.6.205/build/pdf.min.mjs';
 pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.6.205/build/pdf.worker.min.mjs';
@@ -162,24 +197,24 @@ try{rules=JSON.parse(localStorage.getItem('finoplan-yuhae-rules-v1')||'[]');if(!
 const choices=(value='',includeSpecial=true)=>[...ITEMS.map(x=>({id:x.id,name:x.id+' '+x.name})),...(includeSpecial?[{id:REVIEW,name:'확인 필요'},{id:OMIT,name:'제외'}]:[])].map(x=>'<option value="'+esc(x.id)+'" '+(x.id===value?'selected':'')+'>'+esc(x.name)+'</option>').join('');
 $('assign').innerHTML=choices();$('ruleCode').innerHTML=choices('',false);
 const yieldUI=()=>new Promise(r=>setTimeout(r,0));
-function setBusy(v){busy=v;for(const id of ['scan','reset','zip','rescan','apply','acceptAll','view'])$(id).disabled=v||(!file);if(!v&&assignments.length)render();}
+function setBusy(v){busy=v;for(const id of ['scan','reset','zip','rescan','apply','acceptAll','view'])$(id).disabled=v||appendixBusy||(!file);$('appendixClear').disabled=v||appendixBusy||!appendices.length&&!appendixErrors.length;if(!v&&assignments.length)render();}
 function status(s,percent){$('status').textContent=s;if(percent!==undefined){$('progress').hidden=false;$('progress').value=percent;}}
-async function choose(f){if(busy||!f)return;if(!/\.pdf$/i.test(f.name)){status('PDF 파일을 선택하세요.');return;}if(pdf){await pdf.destroy();pdf=null;}file=f;pageData=[];assignments=[];$('result').hidden=true;$('filename').textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB';$('drop').querySelector('strong').textContent=f.name;$('progress').hidden=true;status('자동 분류 버튼을 누르세요.');setBusy(false);}
+async function choose(f){if(busy||appendixBusy||!f)return;if(!/\.pdf$/i.test(f.name)){status('PDF 파일을 선택하세요.');return;}if(file&&appendices.length&&!confirm('본문을 교체합니다. 기존 별첨자료도 유지할까요?')){appendices=[];appendixErrors=[];renderAppendices();}if(pdf){await pdf.destroy();pdf=null;}file=f;pageData=[];assignments=[];$('result').hidden=true;$('filename').textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB';$('drop').querySelector('strong').textContent=f.name;$('progress').hidden=true;status('자동 분류 버튼을 누르세요.');setBusy(false);}
 $('drop').onclick=()=>$('file').click();$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();}};$('file').onchange=e=>choose(e.target.files[0]);
 for(const evt of ['dragenter','dragover'])$('drop').addEventListener(evt,e=>{e.preventDefault();$('drop').classList.add('hover');});
 $('drop').ondragleave=()=>$('drop').classList.remove('hover');$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('hover');choose(e.dataTransfer.files[0]);};
-$('reset').onclick=async()=>{if(busy)return;if(pdf)await pdf.destroy();pdf=null;file=null;pageData=[];assignments=[];$('file').value='';$('result').hidden=true;$('filename').textContent='선택된 파일 없음';$('drop').querySelector('strong').textContent='PDF 파일을 끌어 놓거나 클릭하여 선택';$('progress').hidden=true;status('');setBusy(false);};
-$('scan').onclick=async()=>{if(!file||busy)return;setBusy(true);try{pageData=[];assignments=[];if(pdf)await pdf.destroy();status('PDF 읽는 중…',0);pdf=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),verbosity:0}).promise;
+$('reset').onclick=async()=>{if(busy||appendixBusy)return;if(pdf)await pdf.destroy();pdf=null;file=null;appendices=[];appendixErrors=[];renderAppendices();pageData=[];assignments=[];$('file').value='';$('result').hidden=true;$('filename').textContent='선택된 파일 없음';$('drop').querySelector('strong').textContent='PDF 파일을 끌어 놓거나 클릭하여 선택';$('progress').hidden=true;status('');setBusy(false);};
+$('scan').onclick=async()=>{if(!file||busy||appendixBusy)return;setBusy(true);try{pageData=[];assignments=[];if(pdf)await pdf.destroy();status('PDF 읽는 중…',0);pdf=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),verbosity:0}).promise;
 for(let i=1;i<=pdf.numPages;i++){let pg=await pdf.getPage(i),t=await pg.getTextContent();pageData.push(readPageData(t.items,pg.getViewport({scale:1})));pg.cleanup();if(i%5===0||i===pdf.numPages){status('페이지 분석: '+i+' / '+pdf.numPages,100*i/pdf.numPages);await yieldUI();}}
-assignments=classify(pageData,rules);$('result').hidden=false;status('자동 분류 완료. 아래 결과를 검토하세요.',100);
+assignments=classify(pageData,rules);$('result').hidden=false;renderAppendices();status('자동 분류 완료. 아래 결과를 검토하세요.',100);
 }catch(e){status('분석 실패: '+e.message);console.error(e);}finally{setBusy(false);}};
 function segments(){let a=[];for(let p of assignments){let old=a[a.length-1];if(old&&old.id===p.id&&old.flag===p.flag&&old.end+1===p.index){old.end=p.index;old.pages.push(p);}else a.push({start:p.index,end:p.index,id:p.id,flag:p.flag,pages:[p]});}return a;}
 function ranges(list){let r=[];for(const n of list){if(r.length&&r[r.length-1][1]+1===n)r[r.length-1][1]=n;else r.push([n,n]);}return r.map(([a,b])=>a===b?String(a):a+'-'+b).join(', ');}
-function grouped(){return ITEMS.map(item=>({item,indices:assignments.filter(p=>p.id===item.id).map(p=>p.index)})).filter(x=>x.indices.length);}
+function grouped(){return [...ITEMS.slice(0,6),DRAWING,...ITEMS.slice(6)].map(item=>({item,indices:assignments.filter(p=>p.id===item.id).map(p=>p.index),rows:appFor(item.id)})).filter(x=>x.indices.length||x.rows.length).map(x=>({...x,count:x.indices.length+x.rows.reduce((sum,a)=>sum+a.pages,0)+coverCount(x.rows,x.item.id)}));}
 function render(){const g=grouped(), review=assignments.filter(p=>p.id===REVIEW||p.flag&&p.id!==OMIT);$('total').textContent=assignments.length;$('filesN').textContent=g.length;$('reviewN').textContent=review.length;$('omitN').textContent=assignments.filter(p=>p.id===OMIT).length;
 $('segments').innerHTML=segments().filter(s=>!$('onlyReview').checked||s.id===REVIEW||s.flag).map(s=>{let first=s.pages.find(p=>p.num)?.num||'—',last=[...s.pages].reverse().find(p=>p.num)?.num||'—',r=s.start===s.end?s.start:s.start+'-'+s.end;return '<tr class="'+(s.flag||s.id===REVIEW?'flag':'')+'"><td><button data-range="'+r+'">'+r+'</button></td><td>'+esc(first===last?first:first+' ~ '+last)+'</td><td><select data-start="'+s.start+'" data-end="'+s.end+'">'+choices(s.id)+'</select></td><td><div class="rowtext" title="'+esc(s.pages[0].body.slice(0,160))+'">'+esc(s.pages[0].reason)+'</div><div class="rowtext muted small">'+esc(s.pages[0].body.slice(0,100))+'</div></td><td>'+(s.id===REVIEW?'<span class="badge warn">미분류</span>':s.flag?'<button data-confirm="'+r+'">확인</button>':s.id===OMIT?'<span class="badge muted">제외</span>':'<span class="badge">배정</span>')+'</td></tr>';}).join('');
-$('outputs').innerHTML=g.map(({item,indices})=>'<tr><td>'+esc(item.id)+'</td><td>'+esc(item.file)+'</td><td>'+indices.length+'</td><td>'+esc(ranges(indices))+'</td><td><button data-download="'+esc(item.id)+'" '+(busy?'disabled':'')+'>PDF</button></td></tr>').join('');
-$('zip').disabled=busy||!g.length||review.length>0;$('zipNote').textContent=review.length?'확인 필요 '+review.length+'페이지를 처리하세요.':g.length+'개 PDF 저장 가능';}
+$('outputs').innerHTML=g.map(({item,indices,rows,count})=>'<tr><td>'+esc(item.id)+'</td><td>'+esc(item.file)+'</td><td>'+count+(rows.length?' <span class="muted small">(+별첨)</span>':'')+'</td><td>'+esc(ranges(indices)||'별첨 전용')+'</td><td><button data-download="'+esc(item.id)+'" '+(busy||appendixBusy?'disabled':'')+'>PDF</button></td></tr>').join('');
+$('zip').disabled=busy||appendixBusy||!g.length||review.length>0||appIssues().length>0||appendixErrors.some(x=>!x.startsWith('PDF가 아닌 파일'));$('zipNote').textContent=appIssues().length?'별첨자료 분류 및 연결 본문을 확인하세요.':review.length?'확인 필요 '+review.length+'페이지를 처리하세요.':g.length+'개 PDF 저장 가능';}
 $('onlyReview').onchange=render;
 $('segments').onchange=e=>{let t=e.target;if(t.dataset.start){assign(Number(t.dataset.start),Number(t.dataset.end),t.value);render();}};
 $('segments').onclick=e=>{let t=e.target;if(t.dataset.range){$('range').value=t.dataset.range;const s=assignments[Number(t.dataset.range.split('-')[0])-1];$('assign').value=s.id;}if(t.dataset.confirm){for(const n of parseRange(t.dataset.confirm))assignments[n-1].flag=false;render();}};
@@ -194,13 +229,93 @@ const csvCell=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
 function csv(){return '\uFEFF'+[['PDF 페이지','머리말 장','원본 쪽번호','공종 코드','작업명','상태','분류 근거'],...assignments.map(p=>[p.index,p.chap,p.num,p.id,BYID[p.id]?.name||'',p.flag?'확인 필요':p.id===OMIT?'제외':'배정',p.reason])].map(r=>r.map(csvCell).join(',')).join('\r\n');}
 $('audit').onclick=()=>download(csv(),'분할 검수표.csv','text/csv;charset=utf-8');
 async function makePDF(src,indices){const out=await PDFLib.PDFDocument.create();const copied=await out.copyPages(src,indices.map(p=>p-1));for(const pg of copied)out.addPage(pg);return out.save({useObjectStreams:true});}
-$('outputs').onclick=async e=>{let id=e.target.dataset.download;if(!id||busy)return;const g=grouped().find(x=>x.item.id===id);if(assignments.some(p=>p.id===id&&p.flag)){alert('해당 파일의 주의 표시부터 확인하세요.');return;}setBusy(true);try{status('PDF 생성 중…');let src=await PDFLib.PDFDocument.load(await file.arrayBuffer());download(await makePDF(src,g.indices),g.item.file,'application/pdf');status('PDF 생성 완료');}catch(err){status('출력 실패: '+err.message);}finally{setBusy(false);}};
-$('zip').onclick=async()=>{if(busy||assignments.some(p=>p.id===REVIEW||p.flag&&p.id!==OMIT))return;setBusy(true);try{status('접수용 PDF 생성 중…',0);let src=await PDFLib.PDFDocument.load(await file.arrayBuffer()),zip=new JSZip(),g=grouped(),i=0;for(const {item,indices} of g){zip.file(item.folder+'/'+item.file,await makePDF(src,indices));status(item.id+' · '+(++i)+' / '+g.length,90*i/g.length);await yieldUI();}zip.file('분할 검수표.csv',csv());let blob=await zip.generateAsync({type:'blob',compression:'STORE',streamFiles:true},m=>status('ZIP 저장 중…',90+m.percent/10));download(blob,file.name.replace(/\.pdf$/i,'')+'_접수용.zip','application/zip');status('ZIP 생성 완료',100);}catch(e){status('ZIP 생성 실패: '+e.message);console.error(e);}finally{setBusy(false);}};
+$('outputs').onclick=async e=>{let id=e.target.dataset.download;if(!id||busy||appendixBusy)return;const g=grouped().find(x=>x.item.id===id);if(appIssues().some(a=>a.id===id)||assignments.some(p=>p.id===id&&p.flag)){alert('해당 파일의 주의 표시부터 확인하세요.');return;}setBusy(true);try{status('PDF 생성 중…');let src=await PDFLib.PDFDocument.load(await file.arrayBuffer());download(await makeMergedPDF(src,g.indices,g.rows,id),g.item.file,'application/pdf');status('PDF 생성 완료');}catch(err){status('출력 실패: '+err.message);}finally{setBusy(false);}};
+$('zip').onclick=async()=>{if(busy||appendixBusy||appIssues().length||appendixErrors.some(x=>!x.startsWith('PDF가 아닌 파일'))||assignments.some(p=>p.id===REVIEW||p.flag&&p.id!==OMIT))return;setBusy(true);try{status('접수용 PDF 생성 중…',0);let src=await PDFLib.PDFDocument.load(await file.arrayBuffer()),zip=new JSZip(),g=grouped(),i=0;for(const {item,indices,rows} of g){zip.file(item.folder+'/'+item.file,await makeMergedPDF(src,indices,rows,item.id));status(item.id+' · '+(++i)+' / '+g.length,90*i/g.length);await yieldUI();}zip.file('분할 검수표.csv',csv());if(appendices.length)zip.file('별첨자료 검수표.csv',appendixCSV());let blob=await zip.generateAsync({type:'blob',compression:'STORE',streamFiles:true},m=>status('ZIP 저장 중…',90+m.percent/10));download(blob,file.name.replace(/\.pdf$/i,'')+'_접수용.zip','application/zip');status('ZIP 생성 완료',100);}catch(e){status('ZIP 생성 실패: '+e.message);console.error(e);}finally{setBusy(false);}};
 function persist(){try{localStorage.setItem('finoplan-yuhae-rules-v1',JSON.stringify(rules));$('ruleStatus').textContent=rules.length+'개 사용자 규칙 저장';}catch{$('ruleStatus').textContent='브라우저 저장 실패 · JSON으로 저장하세요.';}showRules();}
 function showRules(){$('ruleList').innerHTML=rules.map((r,i)=>'<tr><td>'+esc(r.title)+'</td><td>'+esc(r.id)+'</td><td>'+esc(r.major||'전체')+'</td><td><button data-del="'+i+'">삭제</button></td></tr>').join('')||'<tr><td colspan="4" class="muted">추가된 사용자 규칙 없음</td></tr>';}
 $('ruleAdd').onclick=()=>{let title=$('ruleTitle').value.trim(),id=$('ruleCode').value,major=$('ruleMajor').value;if(!title||!BYID[id]){alert('제목과 코드를 입력하세요.');return;}rules=rules.filter(r=>!(compact(r.title)===compact(title)&&r.major===major));rules.unshift({title,id,major,chapter:id.startsWith('1장-')?'1':'2'});$('ruleTitle').value='';persist();};
 $('ruleList').onclick=e=>{if(e.target.dataset.del!==undefined){rules.splice(+e.target.dataset.del,1);persist();}};
 $('ruleExport').onclick=()=>download(JSON.stringify(rules,null,2),'FINOPLAN_유해_분할규칙.json','application/json');
 $('ruleImport').onclick=()=>$('ruleFile').click();$('ruleFile').onchange=async e=>{try{let a=JSON.parse(await e.target.files[0].text());if(!Array.isArray(a)||!a.every(r=>r&&typeof r.title==='string'&&BYID[r.id]))throw Error('규칙 형식 오류');for(let r of a)if(!rules.some(x=>compact(x.title)===compact(r.title)&&x.id===r.id&&x.major===r.major))rules.push({title:r.title,id:r.id,major:String(r.major||''),chapter:r.id.startsWith('1장-')?'1':'2'});persist();}catch(err){$('ruleStatus').textContent=err.message;}};
-showRules();setBusy(false);
+let appendices=[], appendixBusy=false, appendixErrors=[];
+const appendixOpts=id=>'<option value="확인필요" '+(id===REVIEW?'selected':'')+'>확인 필요</option>'+[...ITEMS.slice(0,6),DRAWING,...ITEMS.slice(6)].map(i=>'<option value="'+esc(i.id)+'" '+(id===i.id?'selected':'')+'>'+esc(i.id+' '+i.name)+'</option>').join('');
+const appFor=id=>appendices.filter(a=>a.id===id);
+function appIssues(){return appendices.filter(a=>a.id===REVIEW||!a.title.trim()||a.id!=='1장-7'&&!assignments.some(p=>p.id===a.id));}
+function renderAppendices(){
+ $('appendixWrap').hidden=!appendices.length;
+ $('appendixRows').innerHTML=appendices.map((a,i)=>'<tr class="'+(a.id===REVIEW?'flag':'')+'"><td><div class="rowtext" title="'+esc(a.name)+'">'+esc(a.name)+'</div></td><td>'+a.pages+'</td><td><select data-app-id="'+i+'" '+(busy||appendixBusy?'disabled':'')+'>'+appendixOpts(a.id)+'</select></td><td><input style="width:260px" data-app-title="'+i+'" value="'+esc(a.title)+'" '+(busy||appendixBusy?'disabled':'')+'></td><td><button data-app-up="'+i+'">↑</button> <button data-app-down="'+i+'">↓</button> <button data-app-del="'+i+'">삭제</button></td></tr>').join('');
+ const issues=appIssues(), warnings=[...appendixErrors];
+ if(issues.length&&assignments.length)warnings.push(issues.length+'개 별첨의 분류 또는 연결 본문을 확인하세요.');
+ if(!assignments.length&&appendices.length)warnings.push('본문 자동 분류 후 연결 공종을 확인하세요.');
+ $('appendixWarning').textContent=warnings.join(' · ');
+ $('appendixClear').disabled=busy||appendixBusy||!appendices.length&&!appendixErrors.length;
+ if(!appendixBusy)$('appendixStatus').textContent=appendices.length?appendices.length+'개 PDF · '+appendices.reduce((n,a)=>n+a.pages,0)+'쪽':'선택된 별첨 없음';
+ if(assignments.length)render();
+}
+async function addAppendix(name,load){
+ try{
+  const bytes=await load(), doc=await PDFLib.PDFDocument.load(bytes), pages=doc.getPageCount();
+  if(!pages)throw Error('빈 PDF');
+  let a=classifyAppendix(name);
+  if(a.id===REVIEW){
+   try{const pdfHint=await pdfjs.getDocument({data:bytes.slice(),verbosity:0}).promise;let hint='';for(let i=1;i<=Math.min(2,pdfHint.numPages);i++){let p=await pdfHint.getPage(i);hint+=(await p.getTextContent()).items.map(x=>x.str).join(' ');}await pdfHint.destroy();a=classifyAppendix(name,hint);}catch{}
+  }
+  appendices.push({...a,name,pages,load});
+ }catch(e){appendixErrors.push(name+': '+e.message);}
+}
+async function addAppendices(files){
+ if(busy||appendixBusy)return;appendixBusy=true;setBusy(false);
+ const skipped=[];
+ try{for(const f of files){
+  $('appendixStatus').textContent=f.name+' 분석 중…';
+  if(/\.zip$/i.test(f.name)){
+   try{let z=await JSZip.loadAsync(await f.arrayBuffer(),{decodeFileName:decodeZipName});for(const e of Object.values(z.files)){
+    if(e.dir||/(^|\/)__MACOSX\//.test(e.name))continue;
+    if(!/\.pdf$/i.test(e.name)){skipped.push(e.name.split('/').pop());continue;}
+    $('appendixStatus').textContent=e.name.split('/').pop()+' 분석 중…';
+    await addAppendix(e.name,()=>e.async('uint8array'));await yieldUI();
+   }}catch(e){appendixErrors.push(f.name+': '+e.message);}
+  }else if(/\.pdf$/i.test(f.name))await addAppendix(f.name,async()=>new Uint8Array(await f.arrayBuffer()));
+  else skipped.push(f.name);
+ }
+ if(skipped.length)appendixErrors.push('PDF가 아닌 파일 '+skipped.length+'개 제외: '+skipped.join(', '));
+ appendices.sort((a,b)=>a.id.localeCompare(b.id,'ko')||a.order-b.order||a.name.localeCompare(b.name,'ko',{numeric:true}));
+ }finally{appendixBusy=false;$('appendixInput').value='';setBusy(false);renderAppendices();}
+}
+$('appendixDrop').onclick=()=>{if(!busy&&!appendixBusy)$('appendixInput').click();};
+$('appendixDrop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('appendixDrop').click();}};
+$('appendixInput').onchange=e=>addAppendices([...e.target.files]);
+for(const type of ['dragenter','dragover'])$('appendixDrop').addEventListener(type,e=>{e.preventDefault();$('appendixDrop').classList.add('hover');});
+$('appendixDrop').ondragleave=()=>$('appendixDrop').classList.remove('hover');
+$('appendixDrop').ondrop=e=>{e.preventDefault();$('appendixDrop').classList.remove('hover');addAppendices([...e.dataTransfer.files]);};
+$('appendixClear').onclick=()=>{if(busy||appendixBusy)return;appendices=[];appendixErrors=[];renderAppendices();};
+$('appendixRows').onchange=e=>{if(busy||appendixBusy)return;let d=e.target.dataset;if(d.appId!==undefined)appendices[+d.appId].id=e.target.value;if(d.appTitle!==undefined)appendices[+d.appTitle].title=e.target.value.trim();renderAppendices();};
+$('appendixRows').onclick=e=>{if(busy||appendixBusy)return;let d=e.target.dataset;if(d.appDel!==undefined)appendices.splice(+d.appDel,1);else if(d.appUp!==undefined||d.appDown!==undefined){let i=+(d.appUp??d.appDown),step=d.appUp!==undefined?-1:1,j=i+step;while(j>=0&&j<appendices.length&&appendices[j].id!==appendices[i].id)j+=step;if(j>=0&&j<appendices.length)[appendices[i],appendices[j]]=[appendices[j],appendices[i]];}else return;renderAppendices();};
+function coverCanvas(rows){
+ const c=document.createElement('canvas'),scale=2.5;c.width=Math.round(595*scale);c.height=Math.round(841*scale);
+ const ctx=c.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle='#fff';ctx.fillRect(0,0,595,841);
+ function band(x,y,w,h,colors){ctx.save();ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w-32,y);ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h);ctx.closePath();ctx.clip();ctx.fillStyle=colors[0];ctx.fillRect(x,y,w,h);for(let k=1;k<colors.length;k++){let sx=x+w*(k/ colors.length)-25;ctx.fillStyle=colors[k];ctx.beginPath();ctx.moveTo(sx,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h);ctx.lineTo(sx+h,y+h);ctx.closePath();ctx.fill();}ctx.restore();}
+ band(71,107,472,34,['#aaa','#c1c1c1','#d2d2d2','#e1e1e1','#ededed','#f3f3f3']);
+ ctx.fillStyle='#111';ctx.font='bold 14px "Malgun Gothic","Noto Sans CJK KR",sans-serif';ctx.textBaseline='middle';ctx.fillText('첨 부 자 료',78,124);
+ for(let i=0;i<rows.length;i++){let y=190+51.2*i;band(71,y,472,32,['#e1e1e1','#ebebeb','#f0f0f0','#f4f4f4','#f8f8f8','#fcfcfc']);ctx.strokeStyle='#555';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(71,y+33);ctx.lineTo(543,y+33);ctx.stroke();ctx.fillStyle='#111';let s='#'+rows[i].n+'. '+rows[i].title;let size=12;ctx.font='bold '+size+'px "Malgun Gothic","Noto Sans CJK KR",sans-serif';while(ctx.measureText(s).width>450&&size>8){size-=.5;ctx.font='bold '+size+'px "Malgun Gothic","Noto Sans CJK KR",sans-serif';}ctx.fillText(s,82,y+17,450);}
+ return c;
+}
+async function addCover(out,rows){const c=coverCanvas(rows),blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw Error('표지 생성 실패');const img=await out.embedPng(await blob.arrayBuffer()),p=out.addPage([595,841]);p.drawImage(img,{x:0,y:0,width:595,height:841});}
+async function makeMergedPDF(src,indices,rows,id){
+ const out=await PDFLib.PDFDocument.create();
+ if(indices.length){for(const p of await out.copyPages(src,indices.map(i=>i-1)))out.addPage(p);}
+ const numbered=rows.map((a,i)=>({...a,n:i+1}));
+ if(id!=='1장-7'&&rows.length>1)for(let i=0;i<numbered.length;i+=10)await addCover(out,numbered.slice(i,i+10));
+ for(const a of numbered){
+  if(id!=='1장-7')await addCover(out,[a]); 
+  const d=await PDFLib.PDFDocument.load(await a.load());if(d.getPageCount()!==a.pages)throw Error(a.name+' 쪽수 변경');
+  for(const pg of await out.copyPages(d,d.getPageIndices()))out.addPage(pg);
+  await yieldUI();
+ }
+ const expected=indices.length+rows.reduce((n,a)=>n+a.pages,0)+coverCount(rows,id);if(out.getPageCount()!==expected)throw Error('병합 쪽수 불일치');
+ return out.save({useObjectStreams:true});
+}
+function appendixCSV(){return '\uFEFF'+[['접수 항목','순서','원본 파일','쪽수','표지 문구'],...appendices.map(a=>[a.id,appFor(a.id).indexOf(a)+1,a.name,a.pages,a.title])].map(r=>r.map(csvCell).join(',')).join('\r\n');}
+
+showRules();setBusy(false);renderAppendices();
 </script></body></html>
