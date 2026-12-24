@@ -20,7 +20,7 @@ const groups=[...document.querySelectorAll('nav button[aria-expanded]')];
 function show(key){
  const target=document.getElementById('view-'+key);
  if(!target||(!sources.has(key)&&key!=='yuhae-split'))return;
- if(key==='yuhae-split'){if(!target.hasAttribute('src'))target.src='yuhae-split.html';}
+ if(key==='yuhae-split'){if(!target.hasAttribute('src'))target.src='yuhae-split.html?v=1.3-5d75c28';}
  else if(!target.hasAttribute('srcdoc'))target.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(sources.get(key)),c=>c.charCodeAt(0)));
  for(const frame of frames)frame.hidden=frame!==target;
  for(const b of buttons){
