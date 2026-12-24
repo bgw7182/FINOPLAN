@@ -23,7 +23,7 @@
 <div class="panel"><details><summary>분할 기준 관리</summary><p style="margin:10px 0">작업 제목 시작 문구를 추가하면 다음 현장에도 적용됩니다. 저장은 현재 브라우저에만 유지되며 JSON으로 공유할 수 있습니다.</p>
 <div class="rules"><label>작업 제목<input id="ruleTitle" placeholder="예: PC부재 설치 작업"></label><label>공단 코드<select id="ruleCode"></select></label><label>쪽번호 앞자리 (선택)<input id="ruleMajor" type="number" min="1" placeholder="예: 5"></label><button id="ruleAdd">기준 추가</button></div>
 <div class="bar"><button id="ruleExport">규칙 JSON 저장</button><button id="ruleImport">규칙 JSON 가져오기</button><input type="file" id="ruleFile" accept=".json,application/json"><span id="ruleStatus" class="status"></span></div><div class="tablewrap"><table><thead><tr><th>제목</th><th>코드</th><th>앞자리</th><th>관리</th></tr></thead><tbody id="ruleList"></tbody></table></div></details></div>
-<p class="small" style="margin-top:18px">분류 참고: <a href="https://www.kosha.or.kr/kosha/data/confirmation_e.do?articleNo=455396&attachNo=261967&mode=download#page=3" target="_blank" rel="noopener">안전보건공단 단위작업 분류 및 코드</a> · 피노 샘플 3개 기반 1차 버전. 미검증 공종은 수동 배정 후 검토하세요.</p>
+<p class="small" style="margin-top:18px">분류 참고: <a href="https://www.kosha.or.kr/kosha/data/confirmation_e.do?articleNo=455396&attachNo=261967&mode=download#page=3" target="_blank" rel="noopener">안전보건공단 단위작업 분류 및 코드</a> · 피노 샘플 4개 기반 1.1 버전. 미검증 공종은 수동 배정 후 검토하세요.</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
@@ -63,7 +63,7 @@ const BUILTIN=[
 ['구조물-01','높이4미터를초과하는거푸집동바리조립및해체작업|거푸집및거푸집동바리작업|구조물기초작업','2'],
 ['구조물-02','거푸집동바리작업|거푸집동바리조립(?:및)?해체작업','2'],
 ['구조물-04','철근작업|콘크리트타설작업|철근및콘크리트작업','2'],
-['구조물-05','철골조립작업|철골공사|강구조물작업','2'],['구조물-06','PC설치작업|PC공사|프리캐스트콘크리트설치작업','2'],
+['구조물-05','철골조립작업|철골공사|강구조물작업','2'],['구조물-06','PC작업1작업개요|PC설치작업|PC공사|프리캐스트콘크리트설치작업','2'],
 ['마감-04','마감작업1작업개요|마감작업$|내부마감작업|수장공사|도장작업\(실내\)|실내도장작업','2'],
 ['마감-02','창호및유리설치공사|창호및유리설치작업','2'],
 ['마감-01','외부도장작업|외부석공사|외부마감작업|마감작업시비계벽이음준수사항','2'],
@@ -94,6 +94,7 @@ function classify(pages,custom=[]){
    return out(active,'제1장 항목/뒤따르는 자료');
   }
   if(!num){
+   if(active==='마감-05'&&a4&&/^환기량계산/.test(h))return out(active,'밀폐공간 환기량 산출서 (번호 없음)');
    if(active!==REVIEW)return out(active,a4?'쪽번호 없는 본문 첨부 페이지':'본문 내 도면',a4);
    return out(REVIEW,'쪽번호 없는 페이지 / 앞 공종 미확정',true);
   }
@@ -113,7 +114,7 @@ function classify(pages,custom=[]){
     // Inside 마감-07, "이동식비계..." remains part of 기타 마감.
     if(id===active)return out(active,'공종 계속');
     // A generic heading "마감 작업" belongs to the first internal-finish block.
-    active=id;return out(active,id==='구조물-06'?'PC 작업 제목 일치 · 신규 공종 확인':'작업 제목 일치',id==='구조물-06');
+    active=id;return out(active,'작업 제목 일치');
    }
   }
   // Other official codes known but not validated: suggest, don't automatically assign.
