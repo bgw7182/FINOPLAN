@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="ko" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FINOPLAN | 유해위험방지계획서 인터넷 접수용 PDF 분할</title>
+<title>FINOPLAN | 유해위험방지계획서 공단 업로드용 PDF 분할</title>
 <style>
 :root{color-scheme:dark;--bg:#191b20;--card:#24272e;--line:#3a3e48;--text:#f0f0f2;--muted:#a5a9b2;--accent:#e5a66f;--green:#86d7ac;--warn:#ffd18a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px "Pretendard","Malgun Gothic",system-ui,sans-serif}main{max-width:1420px;margin:auto;padding:26px 28px 50px}h1{font-size:24px;margin:0 0 8px;letter-spacing:-.6px}h2{font-size:16px;margin:0 0 14px}p{margin:0;line-height:1.6;color:var(--muted)}.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:20px}.drop{border:1px dashed #727782;border-radius:10px;padding:29px;text-align:center;cursor:pointer;transition:.15s}.drop:hover,.drop.hover{border-color:var(--accent);background:#302820}.drop strong{display:block;font-size:16px;margin:6px 0}.drop small{color:var(--muted)}.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}button,input,select{font:inherit}button{border:1px solid var(--line);color:var(--text);background:#30343c;padding:9px 13px;border-radius:7px;cursor:pointer}button.primary{background:var(--accent);color:#292018;border-color:var(--accent);font-weight:700}button:hover{filter:brightness(1.15)}button:disabled{opacity:.45;cursor:not-allowed}input,select{background:#1c1e24;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:8px;min-width:0}input[type=file]{display:none}progress{width:100%;height:9px;accent-color:var(--accent);margin:14px 0 6px}.status{color:var(--muted);font-size:13px;word-break:break-all}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}.stat{padding:16px;background:var(--card);border:1px solid var(--line);border-radius:10px}.stat small{color:var(--muted)}.stat b{display:block;font-size:25px;margin-top:6px}.good{color:var(--green)}.warn{color:var(--warn)}.tablewrap{overflow:auto;max-height:480px;margin-top:10px}table{border-collapse:collapse;width:100%;min-width:750px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}th{position:sticky;top:0;background:#2b2e36;z-index:1;color:#bfc3cf;font-size:12px}td{font-size:13px}.muted{color:var(--muted)}.flag{background:#403629}.badge{display:inline-block;background:#313c36;border-radius:5px;color:var(--green);padding:4px 7px;white-space:nowrap}.badge.warn{color:var(--warn);background:#49402f}.badge.muted{color:#a5a9b2;background:#34353b}.right{margin-left:auto}.rowtext{max-width:400px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rowtitle{font-weight:600}.small{font-size:12px}.rules{display:grid;grid-template-columns:minmax(180px,2fr) minmax(160px,1fr) 100px auto;gap:8px;align-items:end}.rules label{display:grid;gap:7px;color:var(--muted)}details summary{cursor:pointer;color:var(--accent);font-weight:600}.preview{width:100%;max-height:420px;overflow:auto;text-align:center;background:#14151a;margin-top:12px;border-radius:8px}.preview canvas{max-width:100%;height:auto}a{color:var(--accent)}[hidden]{display:none!important}@media(max-width:740px){main{padding:15px}.stats{grid-template-columns:1fr 1fr}.rules{grid-template-columns:1fr}.panel{padding:14px}}
 </style></head><body><main>
-<h1>유해위험방지계획서 인터넷 접수용 PDF 분할</h1>
+<h1>유해위험방지계획서 공단 업로드용 PDF 분할</h1>
 <p>공단 단위작업 분류 56개 · 원본 쪽번호 유지 · 본문 내 A3 도면 포함</p>
 <div class="panel">
 <h2>1. 원본 PDF</h2><div id="drop" class="drop" tabindex="0" role="button" aria-label="PDF 선택"><strong>PDF 파일을 끌어 놓거나 클릭하여 선택</strong><small>원본 통합본 1개 · 파일은 브라우저에서 처리되며 서버에 업로드하지 않습니다.</small></div>
@@ -23,7 +23,7 @@
 <div class="panel"><details><summary>분할 기준 관리</summary><p style="margin:10px 0">작업 제목 시작 문구를 추가하면 다음 현장에도 적용됩니다. 저장은 현재 브라우저에만 유지되며 JSON으로 공유할 수 있습니다.</p>
 <div class="rules"><label>작업 제목<input id="ruleTitle" placeholder="예: PC부재 설치 작업"></label><label>공단 코드<select id="ruleCode"></select></label><label>쪽번호 앞자리 (선택)<input id="ruleMajor" type="number" min="1" placeholder="예: 5"></label><button id="ruleAdd">기준 추가</button></div>
 <div class="bar"><button id="ruleExport">규칙 JSON 저장</button><button id="ruleImport">규칙 JSON 가져오기</button><input type="file" id="ruleFile" accept=".json,application/json"><span id="ruleStatus" class="status"></span></div><div class="tablewrap"><table><thead><tr><th>제목</th><th>코드</th><th>앞자리</th><th>관리</th></tr></thead><tbody id="ruleList"></tbody></table></div></details></div>
-<p class="small" style="margin-top:18px">분류 참고: <a href="https://www.kosha.or.kr/kosha/data/confirmation_e.do?articleNo=455396&attachNo=261967&mode=download#page=3" target="_blank" rel="noopener">안전보건공단 단위작업 분류 및 코드</a> · 피노 샘플 4개 기반 1.1 버전. 미검증 공종은 수동 배정 후 검토하세요.</p>
+<p class="small" style="margin-top:18px">분류 참고: <a href="https://www.kosha.or.kr/kosha/data/confirmation_e.do?articleNo=455396&attachNo=261967&mode=download#page=3" target="_blank" rel="noopener">안전보건공단 단위작업 분류 및 코드</a> · 피노 샘플 6개 기반 1.2 버전. 미검증 공종은 수동 배정 후 검토하세요.</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
@@ -52,7 +52,7 @@ const heading=s=>compact(s).replace(/^(?:\(?\d+\)?[)①②③④⑤⑥⑦⑧⑨�
 const BUILTIN=[
 ['1장-2','공사현장의주변현황및주변과의관계를나타내는도면|공사현장의정확한위치를나타낼수있는위치도|건설물사용기계설비등의배치|건설물공사용기계설비등의배치','1'],
 ['1장-3','전체공정표','1'],['1장-4','산업안전보건관리비사용계획','1'],['1장-5','안전관리조직표|안전보건관리조직표','1'],['1장-6','재해발생위험시연락및대피방법','1'],
-['건설기계-01','천공항타(?:기|의)?(?:등의)?설치해체작업|천공기항타기항발기설치해체작업','2'],
+['건설기계-01','천공항타(?:기|의)?(?:등의)?설치해체작업|천공기설치해체작업|항타기설치해체작업|천공기항타기항발기설치해체작업','2'],
 ['굴착-01','굴착공사1작업개요|굴착공사$|지반굴착작업','2'],
 ['굴착-02','발파공사|화약취급및발파작업','2'],['굴착-03','흙막이가시설조립및해체작업|흙막이지보공설치작업','2'],['굴착-05','파일공사|옹벽공사|기타굴착작업','2'],
 ['가설-01','가설전기공사|가설전기작업','2'],['가설-02','비계조립및해체작업|비계조립해체작업|이동식비계안전작업계획','2'],
